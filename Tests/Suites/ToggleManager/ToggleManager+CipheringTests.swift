@@ -73,4 +73,64 @@ final class ToggleManager_CipheringTests: XCTestCase {
             }
         }
     }
+    
+    // MARK: - Custom cipher
+    
+    func test_writeValueWithCustomCipher() throws {
+        let toggleManager = try ToggleManager(datasourceUrl: url,
+                                              cipherConfiguration: CipherConfiguration(cipher: PrefixCipher()))
+        let value = try toggleManager.writeValue(for: .secure("secret"))
+        XCTAssertEqual(value, .secure("fake:secret"))
+    }
+    
+    func test_readValueWithCustomCipher() throws {
+        let toggleManager = try ToggleManager(datasourceUrl: url,
+                                              cipherConfiguration: CipherConfiguration(cipher: PrefixCipher()))
+        let value = try toggleManager.readValue(for: .secure("fake:secret"))
+        XCTAssertEqual(value, .secure("secret"))
+    }
+    
+    func test_readValueWithCustomCipherAndInvalidValue() throws {
+        let toggleManager = try ToggleManager(datasourceUrl: url,
+                                              cipherConfiguration: CipherConfiguration(cipher: PrefixCipher()))
+        XCTAssertThrowsError(try toggleManager.readValue(for: .secure("secret"))) { error in
+            XCTAssertEqual(error as? PrefixCipher.CipherError, .invalidValue)
+        }
+    }
+    
+    func test_readValueWithCustomCipherAndEmptySecureValueAndIgnoreEmptyStringsEnabled() throws {
+        let toggleManager = try ToggleManager(datasourceUrl: url,
+                                              cipherConfiguration: CipherConfiguration(cipher: PrefixCipher(), ignoreEmptyStrings: true))
+        let value = try toggleManager.readValue(for: .secure(""))
+        XCTAssertEqual(value, .secure(""))
+    }
+    
+    func test_writeAndReadValueWithCustomCipher() throws {
+        let toggleManager = try ToggleManager(datasourceUrl: url,
+                                              cipherConfiguration: CipherConfiguration(cipher: PrefixCipher()))
+        let encryptedValue = try toggleManager.writeValue(for: .secure("secret"))
+        let decryptedValue = try toggleManager.readValue(for: encryptedValue)
+        XCTAssertEqual(decryptedValue, .secure("secret"))
+    }
+}
+
+/// A trivial, insecure cipher used only to verify that custom ciphers are injected and used.
+private struct PrefixCipher: Ciphering {
+    
+    enum CipherError: Error {
+        case invalidValue
+    }
+    
+    let prefix = "fake:"
+    
+    func encrypt(_ value: String) throws -> String {
+        prefix + value
+    }
+    
+    func decrypt(_ value: String) throws -> String {
+        guard value.hasPrefix(prefix) else {
+            throw CipherError.invalidValue
+        }
+        return String(value.dropFirst(prefix.count))
+    }
 }

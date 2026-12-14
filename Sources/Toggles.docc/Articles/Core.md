@@ -127,6 +127,31 @@ try ToggleManager(valueProviders: [],
                   cipherConfiguration: cipherConfiguration)
 ```
 
+### Custom ciphers
+
+If you'd rather use a different algorithm, or manage keys yourself, you can provide your own cipher by conforming to the ``Ciphering`` protocol.
+
+```swift
+struct MyCipher: Ciphering {
+    let key: SymmetricKey
+
+    func encrypt(_ value: String) throws -> String {
+        // Encrypt `value` and return it encoded as a string (e.g. Base64).
+    }
+
+    func decrypt(_ value: String) throws -> String {
+        // Decrypt a value previously returned by `encrypt(_:)`.
+    }
+}
+
+let cipherConfiguration = CipherConfiguration(cipher: MyCipher(key: key))
+try ToggleManager(valueProviders: [],
+                  datasourceUrl: datasourceUrl,
+                  cipherConfiguration: cipherConfiguration)
+```
+
+The values in the datasource must be encrypted with the same cipher used at runtime.
+
 
 ## Code Generation
 
@@ -171,6 +196,7 @@ It also uses a write-through cache but you don't need to know about that.
 ### Ciphering
 
 - ``CipherConfiguration``
+- ``Ciphering``
 
 ### Observables
 
