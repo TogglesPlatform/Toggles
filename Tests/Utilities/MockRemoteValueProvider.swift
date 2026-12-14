@@ -33,7 +33,7 @@ final class MockRemoteValueProvider: ValueProvider, @unchecked Sendable {
             case .string(let v):
                 return .string(v + "!")
             case .secure(let v):
-                let cipher = ChaCha20Poly1305(key: CipherConfiguration.chaChaPoly.key)
+                let cipher = CipherConfiguration.chaChaPoly.cipher
                 let decryptedValue = try! cipher.decrypt(v)
                 let updatedValue = decryptedValue + "!"
                 return .secure(try! cipher.encrypt(updatedValue))
