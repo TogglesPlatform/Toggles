@@ -22,8 +22,7 @@ extension ToggleManager {
         guard let cipherConfiguration = cipherConfiguration else {
             throw FetchError.missingCipherConfiguration
         }
-        let cipher: any Ciphering = cipherConfiguration.cipher
-        return try cipher.encrypt(value)
+        return try cipherConfiguration.cipher.encrypt(value)
     }
     
     func readValue(for value: Value) throws -> Value {
@@ -45,8 +44,7 @@ extension ToggleManager {
             return ""
         }
         
-        let cipher: any Ciphering = cipherConfiguration.cipher
-        return try cipher.decrypt(value)
+        return try cipherConfiguration.cipher.decrypt(value)
     }
 }
 
